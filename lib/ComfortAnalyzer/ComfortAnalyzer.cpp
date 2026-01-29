@@ -1,6 +1,19 @@
 /**
  * @file ComfortAnalyzer.cpp
  * @brief IOT101 Smart Classroom - Comfort Analysis Implementation
+ *
+ * ============================================================================
+ * STUDENT EXERCISE: Implement the comfort analysis logic
+ * ============================================================================
+ *
+ * This file contains STUB implementations. Your task is to implement each
+ * method to make the unit tests pass.
+ *
+ * Run tests with: ctest --preset=debug --output-on-failure
+ *
+ * Reference: ASHRAE Standard 55 comfort zones
+ * - Comfortable temperature: 20-26°C
+ * - Comfortable humidity: 30-60%
  */
 
 #include "ComfortAnalyzer.h"
@@ -31,19 +44,14 @@ ComfortAnalysis ComfortAnalyzer::analyze(float temperature, float humidity) {
     result.temperature = temperature;
     result.humidity = humidity;
 
-    // Classify each parameter
-    result.tempZone = classifyTemperature(temperature);
-    result.humidityZone = classifyHumidity(humidity);
+    // TODO: Implement the analysis:
+    // 1. Classify temperature zone using classifyTemperature()
+    // 2. Classify humidity zone using classifyHumidity()
+    // 3. Determine overall comfort using determineOverallComfort()
+    // 4. Generate recommendation using generateRecommendation()
+    // 5. Set requiresAlert using shouldAlert()
 
-    // Determine overall comfort
-    result.overallComfort = determineOverallComfort(result.tempZone, result.humidityZone);
-
-    // Generate recommendation
-    result.recommendation = generateRecommendation(result.tempZone, result.humidityZone);
-
-    // Determine if alert is needed
-    result.requiresAlert = shouldAlert(result);
-
+    // STUB: Returns default values (tests will fail)
     return result;
 }
 
@@ -52,39 +60,43 @@ ComfortAnalysis ComfortAnalyzer::analyze(float temperature, float humidity) {
 // ============================================================================
 
 TemperatureZone ComfortAnalyzer::classifyTemperature(float temperature) const {
-    if (temperature < TEMP_CRITICAL_LOW) {
-        return TemperatureZone::CRITICAL_COLD;
-    } else if (temperature < TEMP_WARNING_LOW) {
-        return TemperatureZone::TOO_COLD;
-    } else if (temperature < tempComfortMin_) {
-        return TemperatureZone::SLIGHTLY_COOL;
-    } else if (temperature <= tempComfortMax_) {
-        return TemperatureZone::COMFORTABLE;
-    } else if (temperature <= TEMP_WARNING_HIGH) {
-        return TemperatureZone::SLIGHTLY_WARM;
-    } else if (temperature <= TEMP_CRITICAL_HIGH) {
-        return TemperatureZone::TOO_HOT;
-    } else {
-        return TemperatureZone::CRITICAL_HOT;
-    }
+    // TODO: Classify temperature into zones based on these thresholds:
+    //
+    // | Zone           | Condition                    |
+    // |----------------|------------------------------|
+    // | CRITICAL_COLD  | temperature < 15°C           |
+    // | TOO_COLD       | 15°C <= temperature < 18°C   |
+    // | SLIGHTLY_COOL  | 18°C <= temperature < 20°C   |
+    // | COMFORTABLE    | 20°C <= temperature <= 26°C  |
+    // | SLIGHTLY_WARM  | 26°C < temperature <= 28°C   |
+    // | TOO_HOT        | 28°C < temperature <= 32°C   |
+    // | CRITICAL_HOT   | temperature > 32°C           |
+    //
+    // Use the class constants: TEMP_CRITICAL_LOW (15), TEMP_WARNING_LOW (18),
+    // tempComfortMin_ (20), tempComfortMax_ (26), TEMP_WARNING_HIGH (28), TEMP_CRITICAL_HIGH (32)
+
+    return TemperatureZone::COMFORTABLE;  // STUB
 }
 
 HumidityZone ComfortAnalyzer::classifyHumidity(float humidity) const {
-    if (humidity < HUMID_VERY_DRY) {
-        return HumidityZone::VERY_DRY;
-    } else if (humidity < humidComfortMin_) {
-        return HumidityZone::DRY;
-    } else if (humidity <= humidComfortMax_) {
-        return HumidityZone::COMFORTABLE;
-    } else if (humidity <= HUMID_VERY_HUMID) {
-        return HumidityZone::HUMID;
-    } else {
-        return HumidityZone::VERY_HUMID;
-    }
+    // TODO: Classify humidity into zones based on these thresholds:
+    //
+    // | Zone        | Condition                    |
+    // |-------------|------------------------------|
+    // | VERY_DRY    | humidity < 25%               |
+    // | DRY         | 25% <= humidity < 30%        |
+    // | COMFORTABLE | 30% <= humidity <= 60%       |
+    // | HUMID       | 60% < humidity <= 70%        |
+    // | VERY_HUMID  | humidity > 70%               |
+    //
+    // Use the class constants: HUMID_VERY_DRY (25), humidComfortMin_ (30),
+    // humidComfortMax_ (60), HUMID_VERY_HUMID (70)
+
+    return HumidityZone::COMFORTABLE;  // STUB
 }
 
 // ============================================================================
-// Static Name Methods
+// Static Name Methods (Already implemented - no changes needed)
 // ============================================================================
 
 const char* ComfortAnalyzer::getComfortLevelName(ComfortLevel level) {
@@ -145,18 +157,11 @@ const char* ComfortAnalyzer::getHumidityZoneName(HumidityZone zone) {
 // ============================================================================
 
 bool ComfortAnalyzer::shouldAlert(const ComfortAnalysis& analysis) {
-    // Alert on severe discomfort or critical conditions
-    if (analysis.overallComfort == ComfortLevel::SEVERE_DISCOMFORT) {
-        return true;
-    }
-
-    // Alert on critical temperature zones
-    if (analysis.tempZone == TemperatureZone::CRITICAL_COLD ||
-        analysis.tempZone == TemperatureZone::CRITICAL_HOT) {
-        return true;
-    }
-
-    return false;
+    // TODO: Return true if alert should be triggered
+    // Alert on:
+    // - Severe discomfort
+    // - Critical temperature zones (CRITICAL_COLD or CRITICAL_HOT)
+    return false;  // STUB
 }
 
 // ============================================================================
@@ -165,64 +170,37 @@ bool ComfortAnalyzer::shouldAlert(const ComfortAnalysis& analysis) {
 
 ComfortLevel ComfortAnalyzer::determineOverallComfort(TemperatureZone tempZone,
                                                       HumidityZone humidZone) const {
-    // Both comfortable = comfortable
-    if (tempZone == TemperatureZone::COMFORTABLE &&
-        humidZone == HumidityZone::COMFORTABLE) {
-        return ComfortLevel::COMFORTABLE;
-    }
+    // TODO: Determine overall comfort level based on both zones
+    //
+    // Rules:
+    // 1. If BOTH temperature AND humidity are COMFORTABLE -> COMFORTABLE
+    // 2. If temperature is CRITICAL_COLD/CRITICAL_HOT OR humidity is VERY_DRY/VERY_HUMID -> SEVERE_DISCOMFORT
+    // 3. If temperature is TOO_COLD/TOO_HOT -> MODERATE_DISCOMFORT
+    // 4. Otherwise -> SLIGHT_DISCOMFORT
 
-    // Critical conditions = severe discomfort
-    if (tempZone == TemperatureZone::CRITICAL_COLD ||
-        tempZone == TemperatureZone::CRITICAL_HOT ||
-        humidZone == HumidityZone::VERY_DRY ||
-        humidZone == HumidityZone::VERY_HUMID) {
-        return ComfortLevel::SEVERE_DISCOMFORT;
-    }
-
-    // Significant deviation = moderate discomfort
-    if (tempZone == TemperatureZone::TOO_COLD ||
-        tempZone == TemperatureZone::TOO_HOT) {
-        return ComfortLevel::MODERATE_DISCOMFORT;
-    }
-
-    // Slight deviation = slight discomfort
-    return ComfortLevel::SLIGHT_DISCOMFORT;
+    return ComfortLevel::COMFORTABLE;  // STUB
 }
 
 const char* ComfortAnalyzer::generateRecommendation(TemperatureZone tempZone,
                                                     HumidityZone humidZone) const {
-    // Temperature-based recommendations (priority)
-    switch (tempZone) {
-        case TemperatureZone::CRITICAL_COLD:
-            return "URGENT: Dangerously cold - increase heating immediately";
-        case TemperatureZone::CRITICAL_HOT:
-            return "URGENT: Dangerously hot - increase cooling immediately";
-        case TemperatureZone::TOO_COLD:
-            return "Increase heating to improve comfort";
-        case TemperatureZone::TOO_HOT:
-            return "Increase cooling or ventilation";
-        case TemperatureZone::SLIGHTLY_COOL:
-            return "Consider slight heating adjustment";
-        case TemperatureZone::SLIGHTLY_WARM:
-            return "Consider slight cooling adjustment";
-        case TemperatureZone::COMFORTABLE:
-            // Fall through to check humidity
-            break;
-    }
+    // TODO: Generate appropriate recommendation based on zones
+    //
+    // Priority: Temperature recommendations first, then humidity
+    //
+    // Temperature recommendations:
+    // - CRITICAL_COLD: "URGENT: Dangerously cold - increase heating immediately"
+    // - CRITICAL_HOT: "URGENT: Dangerously hot - increase cooling immediately"
+    // - TOO_COLD: "Increase heating to improve comfort"
+    // - TOO_HOT: "Increase cooling or ventilation"
+    // - SLIGHTLY_COOL: "Consider slight heating adjustment"
+    // - SLIGHTLY_WARM: "Consider slight cooling adjustment"
+    //
+    // If temperature is comfortable, check humidity:
+    // - VERY_DRY: "Air is very dry - consider using a humidifier"
+    // - VERY_HUMID: "Air is very humid - improve ventilation or use dehumidifier"
+    // - DRY: "Air is slightly dry - consider humidification"
+    // - HUMID: "Air is slightly humid - improve airflow"
+    // - COMFORTABLE: "Conditions are comfortable"
 
-    // Humidity-based recommendations (if temperature is comfortable)
-    switch (humidZone) {
-        case HumidityZone::VERY_DRY:
-            return "Air is very dry - consider using a humidifier";
-        case HumidityZone::VERY_HUMID:
-            return "Air is very humid - improve ventilation or use dehumidifier";
-        case HumidityZone::DRY:
-            return "Air is slightly dry - consider humidification";
-        case HumidityZone::HUMID:
-            return "Air is slightly humid - improve airflow";
-        case HumidityZone::COMFORTABLE:
-            return "Conditions are comfortable";
-    }
-
-    return "Conditions are comfortable";
+    return "Conditions are comfortable";  // STUB
 }

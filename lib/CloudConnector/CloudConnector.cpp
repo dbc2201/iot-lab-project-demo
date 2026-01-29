@@ -24,7 +24,7 @@ CloudConnector::CloudConnector(const char* ssid, const char* password, const cha
 // ============================================================================
 
 bool CloudConnector::begin() {
-#ifndef NATIVE_BUILD
+#if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
     // Check for WiFi module
     if (WiFi.status() == WL_NO_MODULE) {
         return false;
@@ -42,7 +42,7 @@ bool CloudConnector::begin() {
 }
 
 WiFiStatus CloudConnector::connect() {
-#ifndef NATIVE_BUILD
+#if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
     if (wifiStatus_ == WiFiStatus::CONNECTED) {
         return wifiStatus_;
     }
@@ -73,7 +73,7 @@ WiFiStatus CloudConnector::connect() {
 }
 
 void CloudConnector::maintain() {
-#ifndef NATIVE_BUILD
+#if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
     if (WiFi.status() != WL_CONNECTED) {
         if (wifiStatus_ == WiFiStatus::CONNECTED) {
             // Lost connection
@@ -91,7 +91,7 @@ void CloudConnector::maintain() {
 }
 
 bool CloudConnector::isConnected() const {
-#ifndef NATIVE_BUILD
+#if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
     return WiFi.status() == WL_CONNECTED;
 #else
     return wifiStatus_ == WiFiStatus::CONNECTED;
@@ -99,7 +99,7 @@ bool CloudConnector::isConnected() const {
 }
 
 void CloudConnector::disconnect() {
-#ifndef NATIVE_BUILD
+#if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
     WiFi.disconnect();
 #endif
     wifiStatus_ = WiFiStatus::DISCONNECTED;
@@ -121,7 +121,7 @@ UploadResult CloudConnector::upload(const SensorData& data) {
         return UploadResult::RATE_LIMITED;
     }
 
-#ifndef NATIVE_BUILD
+#if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
     // Perform upload
     if (httpPost(data)) {
         uploadCount_++;
@@ -162,7 +162,7 @@ unsigned long CloudConnector::getTimeUntilNextUpload() const {
 // ============================================================================
 
 int CloudConnector::getSignalStrength() const {
-#ifndef NATIVE_BUILD
+#if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
     if (isConnected()) {
         return WiFi.RSSI();
     }
@@ -171,7 +171,7 @@ int CloudConnector::getSignalStrength() const {
 }
 
 void CloudConnector::getIPAddress(char* buffer, size_t bufferSize) const {
-#ifndef NATIVE_BUILD
+#if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
     if (isConnected() && buffer != nullptr && bufferSize > 0) {
         IPAddress ip = WiFi.localIP();
         snprintf(buffer, bufferSize, "%d.%d.%d.%d",
@@ -192,7 +192,7 @@ void CloudConnector::getIPAddress(char* buffer, size_t bufferSize) const {
 // HTTP Implementation (Hardware Only)
 // ============================================================================
 
-#ifndef NATIVE_BUILD
+#if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
 bool CloudConnector::httpPost(const SensorData& data) {
     WiFiClient client;
 

@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "author": "IOT101",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": -80,
+      "left": 120,
+      "attrs": { "temperature": "24", "humidity": "45" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_green",
+      "top": -60,
+      "left": 220,
+      "attrs": { "color": "green" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_yellow",
+      "top": -60,
+      "left": 260,
+      "attrs": { "color": "yellow" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_red",
+      "top": -60,
+      "left": 300,
+      "attrs": { "color": "red" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 20,
+      "left": 220,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 20,
+      "left": 260,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3",
+      "top": 20,
+      "left": 300,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer1",
+      "top": -80,
+      "left": 350,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    ["dht1:VCC", "uno:5V", "red", ["v:10", "h:0"]],
+    ["dht1:GND", "uno:GND.1", "black", ["v:20", "h:0"]],
+    ["dht1:SDA", "uno:2", "green", ["v:30", "h:0"]],
+
+    ["led_green:A", "r1:1", "green", ["v:0"]],
+    ["r1:2", "uno:8", "green", ["v:10", "h:0"]],
+    ["led_green:C", "uno:GND.2", "black", ["v:40", "h:-100"]],
+
+    ["led_yellow:A", "r2:1", "yellow", ["v:0"]],
+    ["r2:2", "uno:9", "yellow", ["v:10", "h:0"]],
+    ["led_yellow:C", "uno:GND.2", "black", ["v:50", "h:-80"]],
+
+    ["led_red:A", "r3:1", "red", ["v:0"]],
+    ["r3:2", "uno:10", "red", ["v:10", "h:0"]],
+    ["led_red:C", "uno:GND.2", "black", ["v:60", "h:-60"]],
+
+    ["buzzer1:1", "uno:11", "orange", ["v:30", "h:0"]],
+    ["buzzer1:2", "uno:GND.3", "black", ["v:70", "h:0"]]
+  ],
+  "dependencies": {}
+}

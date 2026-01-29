@@ -183,14 +183,14 @@ private:
     float humidComfortMin_;
     float humidComfortMax_;
 
-    // Fixed threshold boundaries
-    static constexpr float TEMP_CRITICAL_LOW = 15.0f;
-    static constexpr float TEMP_WARNING_LOW = 18.0f;
-    static constexpr float TEMP_WARNING_HIGH = 28.0f;
-    static constexpr float TEMP_CRITICAL_HIGH = 32.0f;
+    // Fixed threshold boundaries (prefixed to avoid collision with config.h macros)
+    static constexpr float kTempCriticalLow = 15.0f;
+    static constexpr float kTempWarningLow = 18.0f;
+    static constexpr float kTempWarningHigh = 28.0f;
+    static constexpr float kTempCriticalHigh = 32.0f;
 
-    static constexpr float HUMID_VERY_DRY = 25.0f;
-    static constexpr float HUMID_VERY_HUMID = 70.0f;
+    static constexpr float kHumidVeryDry = 25.0f;
+    static constexpr float kHumidVeryHumid = 70.0f;
 
     /**
      * @brief Determine overall comfort level from zones

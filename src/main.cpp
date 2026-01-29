@@ -17,10 +17,12 @@
 #include <Arduino.h>
 
 // =============================================================================
-// Configuration - Uncomment ONE lab version
+// Configuration - Set lab version here or via build flag (-D LAB_VERSION=X)
 // =============================================================================
 
-#define LAB_VERSION 1  // Change this to progress through labs (1-6)
+#ifndef LAB_VERSION
+    #define LAB_VERSION 1  // Default: change this to progress through labs (1-6)
+#endif
 
 // Lab 2+: DHT11 sensor
 #if LAB_VERSION >= 2

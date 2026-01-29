@@ -13,16 +13,25 @@
 #ifndef CLOUD_CONNECTOR_H
 #define CLOUD_CONNECTOR_H
 
-#ifndef NATIVE_BUILD
+#if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
     #include <Arduino.h>
     #include <WiFiS3.h>
 #else
-    #include <cstdint>
-    #include <cstring>
-    // Mock definitions for native testing
+    // Mock/stub mode for native testing and Wokwi simulation (no WiFi support)
+    #ifndef WOKWI_SIMULATION
+        #include <cstdint>
+        #include <cstring>
+    #else
+        #include <Arduino.h>  // Still need Arduino for Wokwi
+    #endif
+    // Mock definitions for native testing and simulation
     #define WL_CONNECTED 3
     #define WL_IDLE_STATUS 0
-    inline unsigned long millis() { return 0; }
+    #ifndef NATIVE_BUILD
+        // millis() is available in Arduino but we don't have WiFi
+    #else
+        inline unsigned long millis() { return 0; }
+    #endif
 #endif
 
 // ============================================================================

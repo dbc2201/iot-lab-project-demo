@@ -10,8 +10,23 @@
  * - Edge cases and boundary conditions
  */
 
-#include <unity.h>
+// Include cmath FIRST to avoid conflicts with Unity's isnan/isinf macros
 #include <cmath>
+
+// Save std::isnan before any macros interfere
+namespace test_helpers {
+    inline bool check_isnan(float x) { return std::isnan(x); }
+}
+
+// Include Unity and immediately undefine its problematic macros
+#include <unity.h>
+#ifdef isnan
+#undef isnan
+#endif
+#ifdef isinf
+#undef isinf
+#endif
+
 #include "SensorValidator.h"
 
 // ============================================================================
@@ -54,7 +69,7 @@ void test_nan_detection_preserves_original_value() {
     float nanValue = NAN;
     ValidationReport report = tempValidator->validate(nanValue);
 
-    TEST_ASSERT_TRUE(std::isnan(report.originalValue));
+    TEST_ASSERT_TRUE(test_helpers::check_isnan(report.originalValue));
 }
 
 // ============================================================================
