@@ -1,0 +1,19 @@
+{
+  "name": "ComfortAnalyzer",
+  "version": "1.0.0",
+  "description": "Analyzes temperature and humidity for thermal comfort based on ASHRAE Standard 55 guidelines",
+  "keywords": ["comfort", "ashrae", "temperature", "humidity", "iot", "arduino"],
+  "authors": [
+    {
+      "name": "IOT101 Course Staff"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/IOT101-SmartClassroom.git"
+  },
+  "license": "MIT",
+  "frameworks": ["arduino", "*"],
+  "platforms": ["*"],
+  "dependencies": {}
+}

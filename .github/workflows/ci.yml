@@ -1,0 +1,146 @@
+# IOT101 Smart Classroom - Continuous Integration Pipeline
+#
+# This workflow runs on every push and pull request to:
+# 1. Build the project for Arduino Uno R4 WiFi
+# 2. Run unit tests on the native platform
+# 3. Check code formatting (optional)
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  # ===========================================================================
+  # Build Job - Compile for Arduino Uno R4 WiFi
+  # ===========================================================================
+  build:
+    name: Build for Arduino Uno R4 WiFi
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio/packages
+            ~/.platformio/platforms
+          key: pio-packages-v1
+          restore-keys: |
+            pio-packages-
+
+      - name: Build project
+        run: pio run -e uno_r4_wifi
+
+      - name: Check build size
+        run: |
+          echo "Build completed successfully!"
+          pio run -e uno_r4_wifi -t size
+
+  # ===========================================================================
+  # Test Job - Run Unit Tests on Native Platform
+  # ===========================================================================
+  test:
+    name: Run Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio/packages
+            ~/.platformio/platforms
+          key: pio-native-packages-v1
+          restore-keys: |
+            pio-native-packages-
+
+      - name: Run unit tests
+        run: pio test -e native -v
+
+      - name: Test Summary
+        if: always()
+        run: |
+          echo "Unit tests completed!"
+          echo "Check the logs above for detailed results."
+
+  # ===========================================================================
+  # Build All Lab Versions
+  # ===========================================================================
+  build-labs:
+    name: Build Lab Versions
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        lab: [1, 2, 3, 4, 5, 6]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio/packages
+            ~/.platformio/platforms
+          key: pio-packages-v1
+          restore-keys: |
+            pio-packages-
+
+      - name: Update LAB_VERSION and build
+        env:
+          LAB_NUM: ${{ matrix.lab }}
+        run: |
+          sed -i "s/#define LAB_VERSION [0-9]/#define LAB_VERSION ${LAB_NUM}/" src/main.cpp
+          echo "Building with LAB_VERSION=${LAB_NUM}"
+          grep "LAB_VERSION" src/main.cpp
+
+      - name: Create secrets.h for Lab 6
+        if: matrix.lab == 6
+        run: |
+          cp include/secrets.h.template include/secrets.h
+          echo "Created dummy secrets.h for CI build"
+
+      - name: Build current lab version
+        run: pio run -e uno_r4_wifi

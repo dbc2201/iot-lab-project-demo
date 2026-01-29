@@ -1,0 +1,19 @@
+{
+  "name": "AlertManager",
+  "version": "1.0.0",
+  "description": "Manages LED and buzzer alerts with non-blocking operation for IoT classroom monitoring",
+  "keywords": ["alert", "led", "buzzer", "notification", "iot", "arduino"],
+  "authors": [
+    {
+      "name": "IOT101 Course Staff"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/IOT101-SmartClassroom.git"
+  },
+  "license": "MIT",
+  "frameworks": ["arduino", "*"],
+  "platforms": ["*"],
+  "dependencies": {}
+}

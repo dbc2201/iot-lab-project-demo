@@ -1,0 +1,19 @@
+{
+  "name": "CloudConnector",
+  "version": "1.0.0",
+  "description": "Manages WiFi connectivity and ThingSpeak data uploads for Arduino Uno R4 WiFi",
+  "keywords": ["wifi", "thingspeak", "cloud", "iot", "arduino", "uno-r4"],
+  "authors": [
+    {
+      "name": "IOT101 Course Staff"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/IOT101-SmartClassroom.git"
+  },
+  "license": "MIT",
+  "frameworks": ["arduino"],
+  "platforms": ["renesas-ra"],
+  "dependencies": {}
+}
