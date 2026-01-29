@@ -30,8 +30,9 @@ SensorValidator::SensorValidator(SensorType type)
     , isFirstReading_(true) {}
 
 void SensorValidator::reset() {
-    // TODO: Implement reset logic
-    // Hint: Reset previousValue_, stuckCount_, and isFirstReading_ to initial values
+    previousValue_ = 0.0f;
+    stuckCount_ = 0;
+    isFirstReading_ = true;
 }
 
 // ============================================================================
@@ -43,25 +44,45 @@ ValidationReport SensorValidator::validate(float value) {
     report.originalValue = value;
     report.previousValue = previousValue_;
 
-    // TODO: Implement the four validation checks in order:
-    //
     // Check 1: NaN detection (sensor read failure)
-    // - If value is NaN, set result to ERROR_NAN and return
-    //
-    // Check 2: Range validation
-    // - If value is outside valid range, set result to ERROR_OUT_OF_RANGE and return
-    //
-    // Check 3: Unrealistic change detection (skip for first reading)
-    // - If change from previous value is too large, set result to ERROR_UNREALISTIC and return
-    //
-    // Check 4: Stuck sensor detection
-    // - If sensor returns identical values too many times, set result to ERROR_STUCK and return
-    //
-    // If all checks pass:
-    // - Update previousValue_ and isFirstReading_
-    // - Set result to VALID
+    if (isNaN(value)) {
+        report.result = ValidationResult::ERROR_NAN;
+        report.isValid = false;
+        report.errorMessage = getErrorMessage(report.result);
+        return report;
+    }
 
-    // STUB: Returns default (tests will fail)
+    // Check 2: Range validation
+    if (!isInRange(value, sensorType_)) {
+        report.result = ValidationResult::ERROR_OUT_OF_RANGE;
+        report.isValid = false;
+        report.errorMessage = getErrorMessage(report.result);
+        return report;
+    }
+
+    // Check 3: Unrealistic change detection (skip for first reading)
+    if (!isFirstReading_ && isUnrealisticChange(value)) {
+        report.result = ValidationResult::ERROR_UNREALISTIC;
+        report.isValid = false;
+        report.errorMessage = getErrorMessage(report.result);
+        return report;
+    }
+
+    // Check 4: Stuck sensor detection
+    if (!isFirstReading_ && updateStuckDetection(value)) {
+        report.result = ValidationResult::ERROR_STUCK;
+        report.isValid = false;
+        report.errorMessage = getErrorMessage(report.result);
+        return report;
+    }
+
+    // All checks passed - update state
+    previousValue_ = value;
+    isFirstReading_ = false;
+
+    report.result = ValidationResult::VALID;
+    report.isValid = true;
+    report.errorMessage = getErrorMessage(report.result);
     return report;
 }
 
@@ -70,36 +91,45 @@ ValidationReport SensorValidator::validate(float value) {
 // ============================================================================
 
 bool SensorValidator::isNaN(float value) {
-    // TODO: Implement NaN detection
-    // Hint: NaN is the only value that is not equal to itself (value != value)
-    return false;  // STUB
+    // NaN is the only value that is not equal to itself
+    return value != value;
 }
 
 bool SensorValidator::isInRange(const float value, const SensorType type) {
-    // TODO: Implement range checking
-    // Hint: Use getMinRange() and getMaxRange() to get bounds
-    return true;  // STUB
+    return value >= getMinRange(type) && value <= getMaxRange(type);
 }
 
 float SensorValidator::getMinRange(SensorType type) {
-    // TODO: Return the minimum valid value for the sensor type
-    // Temperature: TEMP_MIN (-40.0f)
-    // Humidity: HUMIDITY_MIN (0.0f)
-    return 0.0f;  // STUB
+    switch (type) {
+        case SensorType::TEMPERATURE:
+            return TEMP_MIN;
+        case SensorType::HUMIDITY:
+            return HUMIDITY_MIN;
+        default:
+            return 0.0f;
+    }
 }
 
 float SensorValidator::getMaxRange(SensorType type) {
-    // TODO: Return the maximum valid value for the sensor type
-    // Temperature: TEMP_MAX (80.0f)
-    // Humidity: HUMIDITY_MAX (100.0f)
-    return 100.0f;  // STUB
+    switch (type) {
+        case SensorType::TEMPERATURE:
+            return TEMP_MAX;
+        case SensorType::HUMIDITY:
+            return HUMIDITY_MAX;
+        default:
+            return 100.0f;
+    }
 }
 
 float SensorValidator::getMaxRealisticChange(SensorType type) {
-    // TODO: Return the maximum realistic change per reading interval
-    // Temperature: TEMP_MAX_CHANGE (5.0f degrees)
-    // Humidity: HUMIDITY_MAX_CHANGE (10.0f percent)
-    return 10.0f;  // STUB
+    switch (type) {
+        case SensorType::TEMPERATURE:
+            return TEMP_MAX_CHANGE;
+        case SensorType::HUMIDITY:
+            return HUMIDITY_MAX_CHANGE;
+        default:
+            return 10.0f;
+    }
 }
 
 // ============================================================================
@@ -107,17 +137,35 @@ float SensorValidator::getMaxRealisticChange(SensorType type) {
 // ============================================================================
 
 bool SensorValidator::isUnrealisticChange(const float value) const {
-    // TODO: Check if the change from previousValue_ exceeds the maximum realistic change
-    // Hint: Calculate absolute difference and compare with getMaxRealisticChange()
-    return false;  // STUB
+    float diff = value - previousValue_;
+    if (diff < 0) {
+        diff = -diff;  // Absolute value
+    }
+    return diff > getMaxRealisticChange(sensorType_);
 }
 
 bool SensorValidator::updateStuckDetection(const float value) {
-    // TODO: Implement stuck sensor detection
-    // - If value equals previousValue_ (within epsilon), increment stuckCount_
-    // - If stuckCount_ >= STUCK_THRESHOLD (10), return true (sensor is stuck)
-    // - If value changed, reset stuckCount_ to 0
-    return false;  // STUB
+    // Small epsilon for floating point comparison
+    constexpr float EPSILON = 0.001f;
+
+    float diff = value - previousValue_;
+    if (diff < 0) {
+        diff = -diff;
+    }
+
+    if (diff < EPSILON) {
+        // Value is essentially the same as previous
+        stuckCount_++;
+        // Trigger when we have STUCK_THRESHOLD total identical readings
+        // First reading is baseline (not counted), so trigger at STUCK_THRESHOLD - 1
+        if (stuckCount_ >= STUCK_THRESHOLD - 1) {
+            return true;  // Sensor is stuck
+        }
+    } else {
+        // Value changed, reset counter
+        stuckCount_ = 0;
+    }
+    return false;
 }
 
 const char* SensorValidator::getErrorMessage(const ValidationResult result) {

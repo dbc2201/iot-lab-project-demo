@@ -88,6 +88,10 @@ float currentTemperature = 0.0f;
 float currentHumidity = 0.0f;
 bool dataValid = false;
 
+#if LAB_VERSION >= 4
+    ComfortAnalysis currentAnalysis;  // Store analysis to avoid redundant computation
+#endif
+
 // =============================================================================
 // Setup Function
 // =============================================================================
@@ -214,17 +218,21 @@ void loop() {
     #if LAB_VERSION >= 4
         // Lab 4+: Comfort analysis and alerts
         if (dataValid) {
-            ComfortAnalysis analysis = comfortAnalyzer.analyze(currentTemperature,
-                                                               currentHumidity);
+            // Compute analysis once and store for later use
+            currentAnalysis = comfortAnalyzer.analyze(currentTemperature, currentHumidity);
 
-            // Set alert level based on comfort analysis
-            if (analysis.overallComfort == ComfortLevel::COMFORTABLE) {
-                alertManager.setAlertLevel(AlertLevel::INFO);
-            } else if (analysis.overallComfort == ComfortLevel::SLIGHT_DISCOMFORT ||
-                       analysis.overallComfort == ComfortLevel::MODERATE_DISCOMFORT) {
-                alertManager.setAlertLevel(AlertLevel::WARNING);
-            } else if (analysis.overallComfort == ComfortLevel::SEVERE_DISCOMFORT) {
-                alertManager.setAlertLevel(AlertLevel::CRITICAL);
+            // Set alert level based on comfort analysis using switch
+            switch (currentAnalysis.overallComfort) {
+                case ComfortLevel::COMFORTABLE:
+                    alertManager.setAlertLevel(AlertLevel::INFO);
+                    break;
+                case ComfortLevel::SLIGHT_DISCOMFORT:
+                case ComfortLevel::MODERATE_DISCOMFORT:
+                    alertManager.setAlertLevel(AlertLevel::WARNING);
+                    break;
+                case ComfortLevel::SEVERE_DISCOMFORT:
+                    alertManager.setAlertLevel(AlertLevel::CRITICAL);
+                    break;
             }
         } else {
             alertManager.setAlertLevel(AlertLevel::CRITICAL);  // Sensor error
@@ -252,13 +260,11 @@ void loop() {
         currentTime - lastCloudUpload >= CLOUD_UPLOAD_INTERVAL) {
         lastCloudUpload = currentTime;
 
-        ComfortAnalysis analysis = comfortAnalyzer.analyze(currentTemperature,
-                                                           currentHumidity);
-
+        // Use stored analysis instead of recomputing
         SensorData data(
             currentTemperature,
             currentHumidity,
-            static_cast<uint8_t>(analysis.overallComfort),
+            static_cast<uint8_t>(currentAnalysis.overallComfort),
             static_cast<uint8_t>(alertManager.getAlertLevel())
         );
 
@@ -291,12 +297,11 @@ void loop() {
             Serial.println(F(" %"));
 
     #if LAB_VERSION >= 4
-            ComfortAnalysis analysis = comfortAnalyzer.analyze(currentTemperature,
-                                                               currentHumidity);
+            // Use stored analysis instead of recomputing
             Serial.print(F("Comfort: "));
-            Serial.println(ComfortAnalyzer::getComfortLevelName(analysis.overallComfort));
+            Serial.println(ComfortAnalyzer::getComfortLevelName(currentAnalysis.overallComfort));
             Serial.print(F("Recommendation: "));
-            Serial.println(analysis.recommendation);
+            Serial.println(currentAnalysis.recommendation);
     #endif
 
     #if LAB_VERSION >= 6

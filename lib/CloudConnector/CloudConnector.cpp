@@ -27,13 +27,16 @@ bool CloudConnector::begin() {
 #if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
     // Check for WiFi module
     if (WiFi.status() == WL_NO_MODULE) {
+        Serial.println(F("ERROR: WiFi module not found. Check hardware connection."));
         return false;
     }
 
     // Check firmware version (optional warning)
     String fv = WiFi.firmwareVersion();
     if (fv < WIFI_FIRMWARE_LATEST_VERSION) {
-        // Firmware update recommended but not required
+        Serial.print(F("WARNING: WiFi firmware outdated ("));
+        Serial.print(fv);
+        Serial.println(F("). Consider updating for best performance."));
     }
 #endif
 
@@ -77,14 +80,19 @@ void CloudConnector::maintain() {
     if (WiFi.status() != WL_CONNECTED) {
         if (wifiStatus_ == WiFiStatus::CONNECTED) {
             // Lost connection
+            Serial.println(F("WiFi: Connection lost"));
             wifiStatus_ = WiFiStatus::DISCONNECTED;
         }
 
         // Attempt reconnection (non-blocking check)
         static unsigned long lastReconnectAttempt = 0;
         if (millis() - lastReconnectAttempt > 10000) {
+            Serial.println(F("WiFi: Attempting reconnection..."));
             lastReconnectAttempt = millis();
-            connect();
+            WiFiStatus result = connect();
+            if (result == WiFiStatus::CONNECTED) {
+                Serial.println(F("WiFi: Reconnected successfully"));
+            }
         }
     }
 #endif
@@ -171,20 +179,23 @@ int CloudConnector::getSignalStrength() const {
 }
 
 void CloudConnector::getIPAddress(char* buffer, size_t bufferSize) const {
+    // Early return for invalid buffer
+    if (buffer == nullptr || bufferSize == 0) {
+        return;
+    }
+
 #if !defined(NATIVE_BUILD) && !defined(WOKWI_SIMULATION)
-    if (isConnected() && buffer != nullptr && bufferSize > 0) {
+    if (isConnected()) {
         IPAddress ip = WiFi.localIP();
         snprintf(buffer, bufferSize, "%d.%d.%d.%d",
                  ip[0], ip[1], ip[2], ip[3]);
-    } else if (buffer != nullptr && bufferSize > 0) {
+    } else {
         strncpy(buffer, "0.0.0.0", bufferSize - 1);
         buffer[bufferSize - 1] = '\0';
     }
 #else
-    if (buffer != nullptr && bufferSize > 0) {
-        strncpy(buffer, "127.0.0.1", bufferSize - 1);
-        buffer[bufferSize - 1] = '\0';
-    }
+    strncpy(buffer, "127.0.0.1", bufferSize - 1);
+    buffer[bufferSize - 1] = '\0';
 #endif
 }
 
